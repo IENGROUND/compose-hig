@@ -1,0 +1,39 @@
+name: Clean up expired dev preview
+
+on:
+  schedule:
+    - cron: '17 19 * * *'
+  workflow_dispatch:
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    concurrency:
+      group: github-pages-publish
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+
+      - name: Remove expired dev preview
+        run: |
+          python3 - <<'PY'
+          import subprocess
+          import time
+          from pathlib import Path
+
+          preview = Path('preview/dev')
+          expires = preview / 'expires-at.txt'
+          if expires.is_file() and int(expires.read_text()) <= time.time():
+              subprocess.run(['git', 'rm', '-r', '--', str(preview)], check=True)
+              print('만료된 dev 미리보기를 삭제했습니다.')
+          PY
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m 'chore: 만료된 dev 미리보기 삭제'
+            git push origin HEAD:gh-pages
+          fi

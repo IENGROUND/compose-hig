@@ -5,9 +5,10 @@ on:
 jobs:
   publish:
     name: Release build and publish
-    runs-on: xcode-27
+    runs-on: [self-hosted, macOS, ARM64, compose-hig]
+    timeout-minutes: 60
     env:
-      DEVELOPER_DIR: /Applications/Xcode_27.1.0.app/Contents/Developer
+      DEVELOPER_DIR: /Applications/Xcode.app/Contents/Developer
     steps:
       - name: Check out code
         uses: actions/checkout@v4
